@@ -2,8 +2,10 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { SocketProvider } from "./context/SocketContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Navbar from "./components/Navbar";
+
 
 // Authentication pages
 import Login from "./pages/Login";
@@ -161,11 +163,14 @@ function AppContent() {
     );
 }
 
+
 function App() {
     return (
         <BrowserRouter>
             <AuthProvider>
-                <AppContent />
+                <SocketProvider>
+                    <AppContent />
+                </SocketProvider>
             </AuthProvider>
         </BrowserRouter>
     );

@@ -1,4 +1,5 @@
-
+const http = require("http");
+const initializeSocket = require("./config/socket");
 require("dotenv").config();
 
 const express = require("express");
@@ -23,6 +24,10 @@ const adminDashboardRoutes = require("./routes/adminDashboardRoutes");
 const recruiterDashboardRoutes = require("./routes/recruiterDashboardRoutes");
 
 const app = express();
+const server = http.createServer(app);
+const io = initializeSocket(server);
+
+app.set("io", io);
 
 // 1. Security headers
 app.use(helmet());
@@ -108,15 +113,29 @@ app.use((error, req, res, next) => {
 });
 
 // 9. Start server after database connection
+
+// 9. Start server after database connection
 const startServer = async () => {
     try {
         await connectDB();
 
         const PORT = process.env.PORT || 5000;
 
-        app.listen(PORT, () => {
+        // Create HTTP server
+        const server = http.createServer(app);
+
+        // Initialize Socket.IO
+        const io = initializeSocket(server);
+
+        // Make io accessible in Express controllers
+        app.set("io", io);
+
+        // Start server
+        server.listen(PORT, () => {
             console.log(`Server running on port ${PORT}`);
+            console.log("Socket.IO server initialized");
         });
+
     } catch (error) {
         console.error("Server startup failed:", error.message);
         process.exit(1);
@@ -124,3 +143,4 @@ const startServer = async () => {
 };
 
 startServer();
+
