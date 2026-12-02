@@ -2,7 +2,7 @@
 import axios from "axios";
 
 const API = axios.create({
-    baseURL: process.env.BACKENDURL||"http://localhost:5000/api"
+    baseURL:import.meta.env.VITE_BACKEND_URL ||"http://localhost:5000/api"
 });
 
 API.interceptors.request.use((config) => {
