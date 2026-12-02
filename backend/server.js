@@ -33,18 +33,20 @@ app.set("io", io);
 app.use(helmet());
 
 // 2. CORS configuration
-const allowedOrigin =
-    process.env.FRONTEND_URL || "http://localhost:5173";
+const allowedOrigins = [
+  "http://localhost:5173",
+  process.env.FRONTEND_URL,
+  "https://hire-sphere-mern-ats.vercel.app" // explicitly added live URL
+].filter(Boolean);
 
 app.use(cors({
-    origin: (origin, callback) => {
-        // Allow requests without an Origin header (e.g. Thunder Client)
-        if (!origin || origin === allowedOrigin) {
-            return callback(null, true);
-        }
-
-        return callback(new Error("Not allowed by CORS"));
+  origin: (origin, callback) => {
+    // Allow requests with no origin (like Postman or server-to-server requests)
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
     }
+    return callback(new Error("Not allowed by CORS"));
+  }
 }));
 
 // 3. Parse JSON
